@@ -18,6 +18,7 @@ from flask import (
 )
 from flask_login import current_user, login_required
 from flask_security.confirmable import send_confirmation_instructions
+from invenio_base.utils import obj_or_import_string
 from invenio_db import db
 from invenio_i18n import lazy_gettext as _
 
@@ -51,9 +52,7 @@ def profile():
     # Create forms
     verification_form = VerificationForm(formdata=None, prefix="verification")
     profile_form = profile_form_factory()
-    preferences_form = PreferencesForm(
-        formdata=None, obj=current_user, prefix="preferences"
-    )
+    preferences_form = preferences_form_factory()
 
     # Pick form
     is_read_only = current_app.config.get("USERPROFILES_READ_ONLY", False)
@@ -85,20 +84,24 @@ def profile():
     )
 
 
+def _form_class(config_key, default):
+    """Get a form class from the config, or the default one."""
+    return obj_or_import_string(current_app.config.get(config_key), default=default)
+
+
 def profile_form_factory():
     """Create a profile form."""
     if current_app.config["USERPROFILES_EMAIL_ENABLED"]:
-        return EmailProfileForm(
-            formdata=None,
-            obj=current_user,
-            prefix="profile",
-        )
+        form_cls = _form_class("USERPROFILES_EMAIL_PROFILE_FORM", EmailProfileForm)
     else:
-        return ProfileForm(
-            formdata=None,
-            obj=current_user,
-            prefix="profile",
-        )
+        form_cls = _form_class("USERPROFILES_PROFILE_FORM", ProfileForm)
+    return form_cls(formdata=None, obj=current_user, prefix="profile")
+
+
+def preferences_form_factory():
+    """Create a preferences form."""
+    form_cls = _form_class("USERPROFILES_PREFERENCES_FORM", PreferencesForm)
+    return form_cls(formdata=None, obj=current_user, prefix="preferences")
 
 
 def handle_verification_form(form):

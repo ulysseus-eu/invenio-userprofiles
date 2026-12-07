@@ -26,3 +26,22 @@ USERPROFILES_SETTINGS_TEMPLATE = None
 
 USERPROFILES_READ_ONLY = False
 """Make the user profiles read-only."""
+
+USERPROFILES_PROFILE_FORM = None
+"""Profile form class, or its import path.
+
+Defaults to :class:`invenio_userprofiles.forms.ProfileForm`. A subclass can add
+fields; give it a ``profile_proxy_cls`` that maps them to the user profile.
+"""
+
+USERPROFILES_EMAIL_PROFILE_FORM = None
+"""Profile form class used when ``USERPROFILES_EMAIL_ENABLED`` is set.
+
+Defaults to :class:`invenio_userprofiles.forms.EmailProfileForm`.
+"""
+
+USERPROFILES_PREFERENCES_FORM = None
+"""Preferences form class, or its import path.
+
+Defaults to :class:`invenio_userprofiles.forms.PreferencesForm`.
+"""
