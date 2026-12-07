@@ -24,6 +24,7 @@ from invenio_i18n import lazy_gettext as _
 
 from .forms import EmailProfileForm, PreferencesForm, ProfileForm, VerificationForm
 from .models import UserProfileProxy
+from .signals import preferences_updated, profile_updated
 
 
 def create_blueprint(app):
@@ -149,6 +150,7 @@ def handle_profile_form(form):
         db.session.add(current_user)
         datastore.mark_changed(id(db.session), uid=current_user.id)
     datastore.commit()
+    profile_updated.send(current_app._get_current_object(), user=current_user._get_current_object())
 
     if email_changed:
         send_confirmation_instructions(current_user)
@@ -171,5 +173,6 @@ def handle_preferences_form(form):
     form.populate_obj(current_user)
     db.session.add(current_user)
     current_app.extensions["security"].datastore.commit()
+    preferences_updated.send(current_app._get_current_object(), user=current_user._get_current_object())
     # NOTE: Flash message after successful update of profile.
     flash(_("Preferences were updated."), category="success")
