@@ -18,6 +18,12 @@ USERPROFILES_PROFILE_TEMPLATE = "invenio_userprofiles/settings/profile.html"
 USERPROFILES_PROFILE_URL = "/account/settings/profile/"
 """Default profile URL endpoint."""
 
+USERPROFILES_PREFERENCES_SEPARATE_PAGE = False
+"""Show the preferences form on its own settings page instead of the profile page."""
+
+USERPROFILES_PREFERENCES_TEMPLATE = "invenio_userprofiles/settings/preferences.html"
+"""Preferences template, used when ``USERPROFILES_PREFERENCES_SEPARATE_PAGE`` is set."""
+
 USERPROFILES_BASE_TEMPLATE = None
 """Base templates for user profile module."""
 

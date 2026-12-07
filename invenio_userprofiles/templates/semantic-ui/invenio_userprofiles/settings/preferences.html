@@ -1,0 +1,13 @@
+{#
+  SPDX-FileCopyrightText: 2015-2018 CERN.
+  SPDX-License-Identifier: MIT
+#}
+{%- extends config.USERPROFILES_SETTINGS_TEMPLATE %}
+
+{% set panel_title = _("Preferences") %}
+{% set panel_icon = "sliders horizontal icon" %}
+{% set preferences_cancel_endpoint = "invenio_userprofiles.preferences" %}
+
+{%- block settings_content scoped %}
+  {%- include "invenio_userprofiles/settings/_preferences.html" %}
+{%- endblock %}

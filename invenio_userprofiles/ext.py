@@ -106,3 +106,12 @@ def init_menu(app):
         ),
         order=0,
     )
+    if app.config.get("USERPROFILES_PREFERENCES_SEPARATE_PAGE", False):
+        current_menu.submenu("settings.preferences").register(
+            endpoint="invenio_userprofiles.preferences",
+            text=_(
+                "%(icon)s Preferences",
+                icon=LazyString(lambda: f'<i class="{current_theme_icons.eye}"></i>'),
+            ),
+            order=1,
+        )

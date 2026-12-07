@@ -42,6 +42,10 @@ def create_blueprint(app):
         return UserProfileProxy.get_by_userid(int(value))
 
     blueprint.add_url_rule("/profile", view_func=profile, methods=["GET", "POST"])
+    if app.config.get("USERPROFILES_PREFERENCES_SEPARATE_PAGE", False):
+        blueprint.add_url_rule(
+            "/preferences", view_func=preferences, methods=["GET", "POST"]
+        )
 
     return blueprint
 
@@ -52,7 +56,10 @@ def profile():
     # Create forms
     verification_form = VerificationForm(formdata=None, prefix="verification")
     profile_form = profile_form_factory()
-    preferences_form = preferences_form_factory()
+    separate_preferences = current_app.config.get(
+        "USERPROFILES_PREFERENCES_SEPARATE_PAGE", False
+    )
+    preferences_form = None if separate_preferences else preferences_form_factory()
 
     # Pick form
     is_read_only = current_app.config.get("USERPROFILES_READ_ONLY", False)
@@ -63,7 +70,7 @@ def profile():
     elif form_name == "verification":
         handle_form = handle_verification_form
         form = verification_form
-    elif form_name == "preferences":
+    elif form_name == "preferences" and preferences_form:
         handle_form = handle_preferences_form
         form = preferences_form
     else:
@@ -80,6 +87,23 @@ def profile():
         current_app.config["USERPROFILES_PROFILE_TEMPLATE"],
         verification_form=verification_form,
         profile_form=profile_form,
+        preferences_form=preferences_form,
+    )
+
+
+@login_required
+def preferences():
+    """View for editing preferences, when they have their own page."""
+    preferences_form = preferences_form_factory()
+
+    if request.form.get("submit", None) == "preferences":
+        preferences_form.process(formdata=request.form)
+        if preferences_form.validate_on_submit():
+            handle_preferences_form(preferences_form)
+            return redirect(url_for(".preferences"), code=303)  # this endpoint
+
+    return render_template(
+        current_app.config["USERPROFILES_PREFERENCES_TEMPLATE"],
         preferences_form=preferences_form,
     )
 
